@@ -6,7 +6,6 @@ import pandas as pd
 import statsmodels.formula.api as smf
 from statsmodels.stats.anova import anova_lm
 from statsmodels.stats.outliers_influence import variance_inflation_factor
-from B_modelos import get_modelo_final
 
 CRITERIO_FINAL = "bic"
 
