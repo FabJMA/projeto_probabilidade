@@ -1,0 +1,12 @@
+﻿Variável;Descrição;Unidade
+Income;Renda do cliente;milhares de US$
+Limit;Limite de crédito do cartão;US$
+Rating;Nota de crédito do cliente;adimensional
+Cards;Número de cartões de crédito;quantidade
+Age;Idade;anos
+Education;Escolaridade;anos de estudo
+Gender;Gênero (Male, Female);categórica
+Student;Se o cliente é estudante (No, Yes);categórica
+Married;Se o cliente é casado (No, Yes);categórica
+Ethnicity;Etnia (African American, Asian, Caucasian);categórica
+Balance;Saldo médio devedor no cartão (variável resposta);US$
