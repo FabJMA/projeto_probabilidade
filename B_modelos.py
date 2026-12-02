@@ -162,4 +162,3 @@ if __name__ == "__main__":
 
     modelo_final.save("modelo_final.pkl")
     print("\nSalvo: modelo_final.pkl")
-

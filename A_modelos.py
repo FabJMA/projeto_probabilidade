@@ -1,6 +1,5 @@
 import importlib
 import os
-
 import numpy as np
 import pandas as pd
 import seaborn as sns
@@ -8,39 +7,29 @@ import matplotlib.pyplot as plt
 from matplotlib.colors import same_color
 from scipy import stats
 
-# Base já limpa e dividida, vinda do 00_setup.py (precisa estar na mesma pasta).
-# importlib porque um nome começando com número ("00_setup") não funciona com "import" normal.
 setup = importlib.import_module("00_setup")
 df, treino, teste = setup.df, setup.treino, setup.teste
 
-
-# =====================================================================
-# CONFIGURAÇÕES: é aqui que você muda nomes, títulos, cores e variáveis
-# =====================================================================
-
-PASTA_FIGURAS = "figuras"        # pasta onde as imagens são salvas
-DPI_PADRAO = 150                 # qualidade das imagens
-DPI_MATRIZ = 110                 # qualidade das matrizes de dispersão (são grandes)
+PASTA_FIGURAS = "figuras"     
+PASTA_TABELAS = "tabelas"  
+DPI_PADRAO = 150                 
+DPI_MATRIZ = 110                
 
 AZUL, VERMELHO = "#1A237E", "#C62828"
 
-# Variáveis numéricas usadas nos gráficos e tabelas
 NUMERICAS = ["Income", "Limit", "Rating", "Cards", "Age", "Education", "Balance"]
 
-# Grupo usado para separar os gráficos (coluna 0/1 do 00_setup)
 GRUPO = "Student"
-ROTULOS_GRUPO = {0: "Não", 1: "Sim"}                      # como aparece na legenda e nos eixos (nomes longos se sobrepõem nos boxplots)
-CORES_GRUPO = {0: AZUL, 1: VERMELHO}                      # cor de cada grupo
+ROTULOS_GRUPO = {0: "Não", 1: "Sim"}                     
+CORES_GRUPO = {0: AZUL, 1: VERMELHO}                      
 
-# Quais variáveis entram em cada gráfico
-VAR_Y = "Balance"                # variável resposta
-VAR_X_DISPERSAO = "Rating"       # eixo X do gráfico de pontos (3.4)
-VAR_X_SIMPSON = "Income"         # eixo X do Paradoxo de Simpson (3.8)
+VAR_Y = "Balance"                
+VAR_X_DISPERSAO = "Rating"       
+VAR_X_SIMPSON = "Income"         
 
-# Nome de eixo (se a variável não estiver aqui, aparece o próprio nome da coluna)
 ROTULOS_EIXO = {"Balance": "Balance (US$)"}
 
-# Nome do arquivo de cada figura (mude o texto da direita)
+
 ARQUIVOS = {
     "dispersao_geral":         "A_01_geral.png",
     "dispersao_grupo":         "A_02_student.png",
@@ -57,7 +46,7 @@ ARQUIVOS = {
     "simpson_grupo":           "A_12_simpson_student.png",
 }
 
-# Título de cada gráfico. {x} e {r} são preenchidos pelo código, não apague as chaves.
+
 TITULOS = {
     "dispersao_geral":       "Saldo × {x}",
     "dispersao_grupo":       "Saldo × {x}, separado por Student",
@@ -75,16 +64,12 @@ TITULOS = {
 }
 
 
-# Tabelas (salvas em CSV, abre direto no Excel)
-PASTA_TABELAS = "tabelas"
 ARQUIVOS_TABELAS = {
     "variaveis":        "Tabela_1_variaveis.csv",
     "descritiva_grupo": "Tabela_2_media_dp_por_grupo.csv",
 }
 
-# Tabela 1: descrição e unidade de cada variável. Fonte: documentação do conjunto Credit
-# (pacote ISLR). A documentação só informa a unidade de Income (US$ mil) e Balance (US$);
-# para Limit o "US$" é dedução (Balance está em US$) e Rating não tem unidade.
+
 DESCRICAO_VARIAVEIS = {
     "Income":    ("Renda do cliente",                                  "milhares de US$"),
     "Limit":     ("Limite de crédito do cartão",                       "US$"),
@@ -99,19 +84,14 @@ DESCRICAO_VARIAVEIS = {
     "Balance":   ("Saldo médio devedor no cartão (variável resposta)", "US$"),
 }
 
-# =====================================================================
-# Fim das configurações
-# =====================================================================
+# ===================================================================================
 
 PALETA = {ROTULOS_GRUPO[k]: cor for k, cor in CORES_GRUPO.items()}   # rótulo -> cor
 ORDEM_GRUPO = list(ROTULOS_GRUPO.values())                           # ordem na legenda
 
 sns.set_theme(style="whitegrid")
 
-
-# ---------------------------------------------------------------------
-# Funções auxiliares
-# ---------------------------------------------------------------------
+# ===================================================================================
 
 def _df_rotulado():
     """Cópia da base com o grupo (0/1) trocado pelos rótulos de ROTULOS_GRUPO."""
@@ -119,10 +99,8 @@ def _df_rotulado():
     d[GRUPO] = d[GRUPO].map(ROTULOS_GRUPO)
     return d
 
-
 def _eixo(variavel):
     return ROTULOS_EIXO.get(variavel, variavel)
-
 
 def _salvar(figura, chave):
     """Salva a figura (Figure ou FacetGrid) com o nome definido em ARQUIVOS."""
@@ -132,7 +110,6 @@ def _salvar(figura, chave):
     figura.savefig(caminho, dpi=dpi)
     plt.close("all")
 
-
 def _salvar_tabela(tabela, chave):
     """Salva a tabela em CSV (separador ;, vírgula decimal, acentos corretos no Excel)."""
     os.makedirs(PASTA_TABELAS, exist_ok=True)
@@ -140,9 +117,8 @@ def _salvar_tabela(tabela, chave):
     tabela.to_csv(caminho, sep=";", decimal=",", encoding="utf-8-sig", index=False)
 
 
-# ---------------------------------------------------------------------
-# 2. Conhecendo os dados
-# ---------------------------------------------------------------------
+# ===================================================================================
+# =============================== CONHECENDO OS DADOS ===============================
 
 def conhecer_dados():
     print(df.shape)
@@ -161,9 +137,8 @@ def conhecer_dados():
     print(df[df.duplicated(keep=False)])   # mostra as linhas duplicadas, se houver
 
 
-# ---------------------------------------------------------------------
-# 3.1 Medidas resumo
-# ---------------------------------------------------------------------
+# ===================================================================================
+# ================================ MEDIDAS DE RESUMO ================================
 
 def resumo_estatistico():
     # 1) Equivalente ao summary(iris)
@@ -184,10 +159,8 @@ def resumo_estatistico():
 
     print(num.apply(medidas).round(2))
 
-
-# ---------------------------------------------------------------------
-# Tabelas do relatório (3.1 e 3.2)
-# ---------------------------------------------------------------------
+# ===================================================================================
+# ===================================== TABELAS =====================================
 
 def tabelas():
     # Tabela 1: variáveis da base, descrição e unidade
@@ -217,9 +190,8 @@ def tabelas():
     _salvar_tabela(tabela2, "descritiva_grupo")
 
 
-# ---------------------------------------------------------------------
-# 3.4 Gráficos de pontos
-# ---------------------------------------------------------------------
+# ===================================================================================
+# ============================== GRÁFICOS DE DISPERSÃO ==============================
 
 def graficos_dispersao():
     dfr = _df_rotulado()
@@ -245,13 +217,11 @@ def graficos_dispersao():
     _salvar(fig, "dispersao_grupo")
 
 
-# ---------------------------------------------------------------------
-# 3.5 Histogramas
-# ---------------------------------------------------------------------
+# ===================================================================================
+# =================================== HISTOGRAMAS ===================================
 
 def histogramas():
     dfr = _df_rotulado()
-    # Formato longo: uma linha por cliente × variável (equivale ao pivot_longer do tutorial)
     longo = dfr.melt(id_vars=GRUPO, value_vars=NUMERICAS,
                      var_name="Variavel", value_name="Valor")
 
@@ -275,9 +245,8 @@ def histogramas():
     _salvar(g, "hist_grupo")
 
 
-# ---------------------------------------------------------------------
-# 3.6 Boxplots
-# ---------------------------------------------------------------------
+# ===================================================================================
+# ==================================== BOXPLOTS =====================================
 
 def boxplots():
     dfr = _df_rotulado()
@@ -318,12 +287,10 @@ def boxplots():
     _salvar(g, "box_grupo")
 
 
-# ---------------------------------------------------------------------
-# Outras categóricas (Gender, Married, Ethnicity) sem efeito no saldo
-# ---------------------------------------------------------------------
+# ===================================================================================
+# ========================== OUTRAS VARIÁVEIS CATEGÓRICAS ===========================
 
 def outras_categoricas():
-    # No 00_setup essas colunas viraram 0/1 e dummies; aqui voltam a texto para o gráfico
     dummies_etnia = [c for c in df.columns if c.startswith("Ethnicity_")]
     cat = pd.DataFrame({
         "Gender":    df["Female"].map({0: "Male", 1: "Female"}),
@@ -343,7 +310,6 @@ def outras_categoricas():
     fig.tight_layout()
     _salvar(fig, "categoricas")
 
-    # Testes: teste t para 2 grupos, ANOVA para 3
     for col in ["Gender", "Married", "Ethnicity"]:
         grupos = [g[VAR_Y].values for _, g in cat.groupby(col)]
         if len(grupos) == 2:
@@ -353,9 +319,8 @@ def outras_categoricas():
         print(col, round(p, 3), cat.groupby(col)[VAR_Y].mean().round(0).to_dict())
 
 
-# ---------------------------------------------------------------------
-# 3.7 Correlação e matriz de dispersão
-# ---------------------------------------------------------------------
+# ===================================================================================
+# ======================== CORRELAÇÃO E MATRIZ DE DISPERSÃO =========================
 
 def _mostra_cor(x, y, **kw):
     r = np.corrcoef(x, y)[0, 1]
@@ -368,7 +333,6 @@ def _mostra_cor(x, y, **kw):
 def _mostra_cor_grupo(x, y, color=None, **kw):
     r = np.corrcoef(x, y)[0, 1]
     ax = plt.gca()
-    # cor do primeiro grupo em cima, do segundo embaixo
     posicao = 0.68 if same_color(color, CORES_GRUPO[0]) else 0.32
     ax.annotate(f"{r:.2f}", xy=(0.5, posicao), xycoords="axes fraction",
                 ha="center", va="center", color=color, fontsize=8 + 8 * abs(r))
@@ -378,7 +342,6 @@ def _mostra_cor_grupo(x, y, color=None, **kw):
 def correlacao_e_matriz():
     dfr = _df_rotulado()
 
-    # --- Correlação: tabela e mapa de calor
     matriz_cor = df[NUMERICAS].corr()
     print(matriz_cor.round(3))
 
@@ -407,13 +370,11 @@ def correlacao_e_matriz():
     g.figure.suptitle(TITULOS["matriz_grupo"], fontweight="bold", color=AZUL, y=1.02)
     _salvar(g, "matriz_grupo")
 
-    # Correlação com a variável resposta dentro de cada grupo (tabela)
     print(dfr.groupby(GRUPO)[NUMERICAS].corr()[VAR_Y].unstack().round(2))
 
 
-# ---------------------------------------------------------------------
-# 3.8 Paradoxo de Simpson
-# ---------------------------------------------------------------------
+# ===================================================================================
+# =============================== PARADOXO DE SIMPSON ===============================
 
 def paradoxo_simpson():
     dfr = _df_rotulado()
@@ -447,9 +408,8 @@ def paradoxo_simpson():
     _salvar(fig, "simpson_grupo")
 
 
-# ---------------------------------------------------------------------
-# 4. Treino e teste (a divisão em si está no 00_setup.py)
-# ---------------------------------------------------------------------
+# ===================================================================================
+# ================================= TREINO E TESTE ==================================
 
 def conferir_treino_teste():
     print(treino.shape)   # (280, 13)
@@ -459,10 +419,7 @@ def conferir_treino_teste():
     print(treino[GRUPO].value_counts(normalize=True).round(2).rename(index=ROTULOS_GRUPO))
     print(teste[GRUPO].value_counts(normalize=True).round(2).rename(index=ROTULOS_GRUPO))
 
-
-# ---------------------------------------------------------------------
-# Execução: comente as linhas das partes que não quer rodar agora
-# ---------------------------------------------------------------------
+# ===================================================================================
 
 def main():
     conhecer_dados()
