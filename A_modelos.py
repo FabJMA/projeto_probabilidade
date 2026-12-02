@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 from matplotlib.colors import same_color
 from scipy import stats
 
-setup = importlib.import_module("00_setup")
+setup = importlib.import_module("padrao")
 df, treino, teste = setup.df, setup.treino, setup.teste
 
 PASTA_FIGURAS = "figuras"     
@@ -48,13 +48,13 @@ ARQUIVOS = {
 
 
 TITULOS = {
-    "dispersao_geral":       "Saldo × {x}",
-    "dispersao_grupo":       "Saldo × {x}, separado por Student",
-    "hist_geral":            "Histogramas — todos os clientes juntos",
-    "hist_grupo":            "Histogramas — separados por Student",
-    "box_geral_padronizado": "Boxplots — todas as variáveis (padronizadas)",
-    "box_geral_painel":      "Boxplots — todos os clientes juntos",
-    "box_grupo":             "Boxplots — separados por Student",
+    "dispersao_geral":       "Balance × {x}",
+    "dispersao_grupo":       "Balance × {x}, separado por Student",
+    "hist_geral":            "Histograma — todos os clientes juntos",
+    "hist_grupo":            "Histograma — separados por Student",
+    "box_geral_padronizado": "Boxplot — todas as variáveis (padronizadas)",
+    "box_geral_painel":      "Boxplot — todos os clientes juntos",
+    "box_grupo":             "Boxplot — separados por Student",
     "categoricas":           "Balance por variáveis categóricas sem efeito aparente",
     "heatmap":               "Matriz de correlação (todos os clientes)",
     "matriz_geral":          "Matriz de dispersão — todos os clientes juntos",
@@ -128,11 +128,9 @@ def conhecer_dados():
     print(df.dtypes)
     df.info()
 
-    # Dados faltantes
     print(df.isna().sum())            # NAs por coluna
     print(df.isna().sum().sum())      # total de NAs na base
 
-    # Duplicados (o ID já foi retirado no 00_setup)
     print(df.duplicated().sum())      # quantidade de linhas duplicadas
     print(df[df.duplicated(keep=False)])   # mostra as linhas duplicadas, se houver
 

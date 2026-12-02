@@ -3,10 +3,10 @@ import os
 
 import matplotlib.pyplot as plt
 import pandas as pd
-import statsmodels.api as sm
 import statsmodels.formula.api as smf
 from statsmodels.stats.anova import anova_lm
 from statsmodels.stats.outliers_influence import variance_inflation_factor
+from B_modelos import get_modelo_final
 
 CRITERIO_FINAL = "bic"
 
@@ -91,11 +91,14 @@ def calcular_vif(modelo):
 
 
 def get_modelo_final():
-    return sm.load("modelo_final.pkl")
+    treino = importlib.import_module("padrao").treino
+    with open("modelo_final.txt") as arquivo:
+        formula = arquivo.read()
+    return smf.ols(formula, data=treino).fit()
 
 
 if __name__ == "__main__":
-    treino = importlib.import_module("00_setup").treino
+    treino = importlib.import_module("padrao").treino
     os.makedirs("figuras", exist_ok=True)
 
     m1 = ajustar(["Rating"], treino)
@@ -160,5 +163,9 @@ if __name__ == "__main__":
     plt.savefig("figuras/B_02_coeficientes.png", dpi=150)
     plt.show()
 
-    modelo_final.save("modelo_final.pkl")
-    print("\nSalvo: modelo_final.pkl")
+    with open("modelo_final.txt", "w") as arquivo:
+        arquivo.write(modelo_final.model.formula)
+    print("\nSalvo: modelo_final.txt")
+
+    modelo = get_modelo_final()
+    print(modelo.summary())
